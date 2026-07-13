@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+:root {
+  /* HANDY LIFE — 병원 무드 팔레트 */
+  --background: #0d1512; /* 어두운 병원 복도 */
+  --surface: #16221d; /* 카드 표면 */
+  --surface-2: #1e2e28;
+  --foreground: #e9f1ec;
+  --muted: #9db3aa;
+  --sage: #3ba676; /* 스크럽 세이지 그린(포인트) */
+  --sage-soft: #4fc08d;
+  --gold: #f5b301;
+  --dirty: #c76b56;
+  --border: #2a3d35;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-sage: var(--sage);
+  --color-sage-soft: var(--sage-soft);
+  --color-gold: var(--gold);
+  --color-dirty: var(--dirty);
+  --color-border: var(--border);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+}
+
+/* 연출용 애니메이션 */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-fade-up {
+  animation: fadeUp 0.4s ease both;
+}
+
+@keyframes popIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  60% {
+    transform: scale(1.05);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.animate-pop {
+  animation: popIn 0.35s ease both;
+}
