@@ -8,7 +8,15 @@ import { createClient } from "@supabase/supabase-js";
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
 
-export const supabase = createClient(url, anonKey);
-
 /** 랭킹 저장에 필요한 환경변수가 채워졌는지 */
 export const isSupabaseReady = Boolean(url && anonKey);
+
+/**
+ * 환경변수가 비어 있으면 createClient가 "Invalid supabaseUrl"로 던져
+ * 빌드(프리렌더)가 깨진다. 플레이스홀더로 생성만 하고, 실제 호출은
+ * isSupabaseReady로 모두 차단한다.
+ */
+export const supabase = createClient(
+  url || "https://placeholder.supabase.co",
+  anonKey || "placeholder-anon-key",
+);
