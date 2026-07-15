@@ -17,7 +17,7 @@ interface Props {
 
 const CIRCLED = ["①", "②", "③", "④"];
 
-/** [4] 퀴즈 진행 — 텍스트 문제 + 4지선다 (캐릭터/이미지 없음) */
+/** [4] 퀴즈 진행 — 텍스트 문제 + 4지선다 (HUD 스타일) */
 export default function QuizScreen({
   question,
   index,
@@ -35,16 +35,18 @@ export default function QuizScreen({
       }
     >
       <div className="animate-fade-up">
-        {/* 상단: 진행 + 게이지 */}
-        <div className="mb-5">
-          <p className="mb-2 text-xs font-bold tracking-widest text-sage-soft">
-            MISSION {index + 1} / {TOTAL_QUESTIONS}
-          </p>
-          <HygieneGauge filled={gaugeFilled} />
+        {/* 상단 HUD 바 */}
+        <div className="glass mb-5 rounded-2xl px-4 py-3">
+          <div className="mb-2 flex items-center justify-between">
+            <p className="font-mono text-xs font-bold tracking-widest text-neon">
+              MISSION {String(index + 1).padStart(2, "0")} / {TOTAL_QUESTIONS}
+            </p>
+          </div>
+          <HygieneGauge filled={gaugeFilled} showLabel={false} />
         </div>
 
         {/* 문제 */}
-        <h2 className="text-lg font-bold leading-8 text-foreground">
+        <h2 className="px-1 text-lg font-bold leading-8 text-foreground">
           {question.question}
         </h2>
 
@@ -58,12 +60,12 @@ export default function QuizScreen({
                 onClick={() => onSelect(i)}
                 className={`flex items-start gap-3 rounded-2xl border px-4 py-3.5 text-left text-[15px] leading-6 transition ${
                   active
-                    ? "border-sage bg-sage/15 text-foreground"
-                    : "border-border bg-surface text-muted hover:border-sage/50"
+                    ? "neon-border border-neon/60 bg-sage/15 text-foreground"
+                    : "border-border bg-surface/70 text-muted hover:border-sage/50"
                 }`}
               >
                 <span
-                  className={`text-lg font-bold ${active ? "text-sage-soft" : "text-muted"}`}
+                  className={`text-lg font-bold ${active ? "text-neon" : "text-muted"}`}
                 >
                   {CIRCLED[i]}
                 </span>

@@ -1,17 +1,20 @@
 @import "tailwindcss";
 
 :root {
-  /* HANDY LIFE — 병원 무드 팔레트 */
-  --background: #0d1512; /* 어두운 병원 복도 */
+  /* HANDY LIFE — 다크 병원 + 네온 게임 HUD 팔레트 */
+  --background: #0a1210; /* 더 깊은 다크 */
   --surface: #16221d; /* 카드 표면 */
   --surface-2: #1e2e28;
-  --foreground: #e9f1ec;
+  --foreground: #eef6f1;
   --muted: #9db3aa;
   --sage: #3ba676; /* 스크럽 세이지 그린(포인트) */
   --sage-soft: #4fc08d;
+  --neon: #5eead4; /* 네온 시안(HUD 강조) */
   --gold: #f5b301;
-  --dirty: #c76b56;
+  --dirty: #e07a63;
   --border: #2a3d35;
+  --glass: rgba(15, 26, 22, 0.62); /* 글래스 패널 배경 */
+  --glass-border: rgba(94, 234, 212, 0.18); /* 글래스 상단 하이라이트 */
 }
 
 @theme inline {
@@ -22,17 +25,68 @@
   --color-muted: var(--muted);
   --color-sage: var(--sage);
   --color-sage-soft: var(--sage-soft);
+  --color-neon: var(--neon);
   --color-gold: var(--gold);
   --color-dirty: var(--dirty);
   --color-border: var(--border);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-gothic);
   --font-mono: var(--font-geist-mono);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), "Apple SD Gothic Neo", "Malgun Gothic",
+    sans-serif;
+}
+
+/* ── 게임 HUD 유틸 ─────────────────────────────── */
+
+/* 반투명 글래스 패널 (배경 이미지 위 가독성 확보) */
+.glass {
+  background: var(--glass);
+  backdrop-filter: blur(16px) saturate(1.2);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.06) inset,
+    0 10px 40px rgba(0, 0, 0, 0.45);
+}
+
+/* 하단→상단 다크 그라데이션 스크림 (히어로 배경 텍스트 가독성) */
+.scrim-bottom {
+  background: linear-gradient(
+    to top,
+    rgba(6, 14, 11, 0.96) 0%,
+    rgba(6, 14, 11, 0.82) 26%,
+    rgba(6, 14, 11, 0.35) 55%,
+    rgba(6, 14, 11, 0.08) 78%,
+    transparent 100%
+  );
+}
+
+/* 네온 텍스트/보더 글로우 (색은 currentColor 기반) */
+.neon-text {
+  text-shadow: 0 0 12px rgba(94, 234, 212, 0.55),
+    0 0 30px rgba(94, 234, 212, 0.25);
+}
+.neon-border {
+  box-shadow: 0 0 0 1px rgba(94, 234, 212, 0.5),
+    0 0 18px rgba(94, 234, 212, 0.32);
+}
+
+/* 화면 뒤 은은한 네온 비네트 (콘텐츠 화면 배경 레이어) */
+.hud-vignette {
+  background:
+    radial-gradient(
+      120% 80% at 50% -10%,
+      rgba(59, 166, 118, 0.14) 0%,
+      transparent 60%
+    ),
+    radial-gradient(
+      90% 60% at 50% 110%,
+      rgba(94, 234, 212, 0.08) 0%,
+      transparent 60%
+    );
 }
 
 /* 연출용 애니메이션 */
@@ -65,4 +119,61 @@ body {
 }
 .animate-pop {
   animation: popIn 0.35s ease both;
+}
+
+/* 히어로 하단 글래스 패널 등장 */
+@keyframes slideUpPanel {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-panel {
+  animation: slideUpPanel 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* 별점 순차 등장 (지연은 인라인 style로 조절) */
+@keyframes starPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.3) rotate(-25deg);
+  }
+  70% {
+    transform: scale(1.25) rotate(6deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+}
+.animate-star {
+  animation: starPop 0.4s ease both;
+}
+
+/* HUD 게이지·타이틀 은은한 맥동 글로우 */
+@keyframes glowPulse {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.animate-glow {
+  animation: glowPulse 2.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-pop,
+  .animate-panel,
+  .animate-star,
+  .animate-glow {
+    animation: none;
+  }
 }

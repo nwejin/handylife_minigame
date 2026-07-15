@@ -41,7 +41,7 @@ export const GRADE_META: Record<
   },
   DIRTY: {
     label: "DIRTY HAND",
-    comment: "핸디의 손이 아직 더러워요 — 다시 도전해 보세요!",
+    comment: "핸디의 손이 아직 더러워요",
     image: IMG.dirty,
     accent: "#b45c4a",
   },

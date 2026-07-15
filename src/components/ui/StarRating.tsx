@@ -12,15 +12,24 @@ export default function StarRating({ filled, size = 28 }: Props) {
       role="img"
       aria-label={`별점 5개 중 ${filled}개`}
     >
-      {Array.from({ length: 5 }).map((_, i) => (
-        <span
-          key={i}
-          style={{ fontSize: size }}
-          className={i < filled ? "text-gold" : "text-border"}
-        >
-          ★
-        </span>
-      ))}
+      {Array.from({ length: 5 }).map((_, i) => {
+        const on = i < filled;
+        return (
+          <span
+            key={i}
+            style={{
+              fontSize: size,
+              animationDelay: on ? `${i * 0.12}s` : undefined,
+              textShadow: on ? "0 0 12px rgba(245,179,1,0.7)" : undefined,
+            }}
+            className={
+              on ? "animate-star text-gold" : "text-border"
+            }
+          >
+            ★
+          </span>
+        );
+      })}
     </div>
   );
 }

@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import Button from "@/components/ui/Button";
-import ScreenShell from "@/components/ui/ScreenShell";
+import HeroShell from "@/components/ui/HeroShell";
 import StarRating from "@/components/ui/StarRating";
 import { GRADE_META } from "@/lib/constants";
 import type { Attempt } from "@/lib/types";
@@ -13,7 +12,7 @@ interface Props {
   onDetail: () => void;
 }
 
-/** [6] 결과 화면 (점수 / 별점 / 등급) */
+/** [6] 결과 화면 (점수 / 별점 / 등급) — 등급 핸디를 배경으로 크게 */
 export default function ResultScreen({ attempt, onDetail }: Props) {
   const meta = GRADE_META[attempt.grade];
   const [shared, setShared] = useState(false);
@@ -34,52 +33,43 @@ export default function ResultScreen({ attempt, onDetail }: Props) {
   }
 
   return (
-    <ScreenShell
+    <HeroShell
+      image={meta.image}
+      imageAlt={meta.label}
+      accent={meta.accent}
       footer={
         <>
+          <Button onClick={onDetail}>결과 상세 보기</Button>
           <Button onClick={handleShare} variant="ghost">
             {shared ? "복사됐어요! 📋" : "결과 공유"}
           </Button>
-          <Button onClick={onDetail}>확인</Button>
         </>
       }
     >
-      <div className="flex flex-1 flex-col items-center justify-center text-center animate-fade-up">
-        <p className="text-sm font-bold tracking-widest text-sage-soft">
-          MISSION COMPLETE!
+      <div className="text-center">
+        <p className="text-xs font-bold tracking-[0.3em] text-neon">
+          MISSION COMPLETE
         </p>
 
-        <div
-          className="relative my-5 aspect-[9/12] w-52 overflow-hidden rounded-3xl border-2 shadow-2xl animate-pop"
-          style={{ borderColor: meta.accent }}
-        >
-          <Image
-            src={meta.image}
-            alt={meta.label}
-            fill
-            sizes="208px"
-            className="object-cover"
-            priority
-          />
+        <div className="mt-3">
+          <StarRating filled={attempt.stars} />
         </div>
 
-        <StarRating filled={attempt.stars} />
-
         <p
-          className="mt-4 text-3xl font-black"
+          className="mt-3 text-3xl font-black neon-text"
           style={{ color: meta.accent }}
         >
           {meta.label}
         </p>
-        <p className="mt-1 text-5xl font-black text-foreground">
+        <p className="mt-1 font-mono text-5xl font-black text-foreground">
           {attempt.score}
           <span className="text-xl font-bold text-muted"> / 100</span>
         </p>
 
-        <p className="mt-4 max-w-xs text-sm leading-6 text-muted">
+        <p className="mx-auto mt-3 max-w-xs text-sm leading-6 text-muted">
           {meta.comment}
         </p>
       </div>
-    </ScreenShell>
+    </HeroShell>
   );
 }

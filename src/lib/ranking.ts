@@ -1,49 +1,80 @@
+import { supabase, isSupabaseReady } from "@/lib/supabase";
 import type { Attempt, RankRecord } from "@/lib/types";
 
 /**
- * 랭킹 저장소 — 현재는 localStorage 기반 임시 구현.
- * TODO: 기획서 §9대로 백엔드(Supabase 등)로 교체.
- * 정렬 규칙: score DESC, createdAt ASC (동점 시 먼저 푼 사람 우선).
+ * 랭킹 저장소 — Supabase(공용) 기반.
+ * 테이블: public.rankings (id, nickname, score, stars, grade, created_at)
+ * 정렬 규칙: score DESC, created_at ASC (동점 시 먼저 푼 사람 우선).
  */
-const KEY = "handy_ranking";
 
-export function loadRanking(): RankRecord[] {
-  if (typeof window === "undefined") return [];
-  try {
-    const raw = window.localStorage.getItem(KEY);
-    const list: RankRecord[] = raw ? JSON.parse(raw) : [];
-    return sortRanking(list);
-  } catch {
-    return [];
-  }
+/** DB row → RankRecord 매핑 */
+interface RankingRow {
+  id: string;
+  nickname: string;
+  score: number;
+  stars: number;
+  grade: RankRecord["grade"];
+  created_at: string;
 }
 
-export function addAttempt(attempt: Attempt): RankRecord[] {
-  const record: RankRecord = {
-    id:
-      typeof crypto !== "undefined" && "randomUUID" in crypto
-        ? crypto.randomUUID()
-        : `${attempt.playedAt}-${attempt.nickname}`,
-    nickname: attempt.nickname,
-    score: attempt.score,
-    stars: attempt.stars,
-    grade: attempt.grade,
-    createdAt: attempt.playedAt,
+function toRecord(r: RankingRow): RankRecord {
+  return {
+    id: r.id,
+    nickname: r.nickname,
+    score: r.score,
+    stars: r.stars,
+    grade: r.grade,
+    createdAt: r.created_at,
   };
-  const next = sortRanking([...loadRanking(), record]);
-  try {
-    window.localStorage.setItem(KEY, JSON.stringify(next));
-  } catch {
-    /* 저장 실패는 무시 (랭킹은 부가 기능) */
-  }
-  return next;
 }
 
-function sortRanking(list: RankRecord[]): RankRecord[] {
-  return [...list].sort((a, b) => {
-    if (b.score !== a.score) return b.score - a.score;
-    return a.createdAt.localeCompare(b.createdAt);
-  });
+/** 상위 랭킹 로드 (최대 100명) */
+export async function loadRanking(): Promise<RankRecord[]> {
+  if (!isSupabaseReady) return [];
+  const { data, error } = await supabase
+    .from("rankings")
+    .select("id, nickname, score, stars, grade, created_at")
+    .order("score", { ascending: false })
+    .order("created_at", { ascending: true })
+    .limit(100);
+  if (error || !data) return [];
+  return (data as RankingRow[]).map(toRecord);
+}
+
+/** 시도 저장 후 (갱신된 랭킹, 내 레코드 id) 반환 */
+export async function addAttempt(
+  attempt: Attempt,
+): Promise<{ ranking: RankRecord[]; myId: string | null }> {
+  if (!isSupabaseReady) return { ranking: [], myId: null };
+  const { data, error } = await supabase
+    .from("rankings")
+    .insert({
+      nickname: attempt.nickname,
+      score: attempt.score,
+      stars: attempt.stars,
+      grade: attempt.grade,
+    })
+    .select("id")
+    .single();
+
+  const myId = error || !data ? null : (data as { id: string }).id;
+  const ranking = await loadRanking();
+  return { ranking, myId };
+}
+
+/** 닉네임이 이미 사용 중인지 확인 (유니크 강제용) */
+export async function isNicknameTaken(nickname: string): Promise<boolean> {
+  if (!isSupabaseReady) return false;
+  const name = nickname.trim();
+  if (!name) return false;
+  const { data, error } = await supabase
+    .from("rankings")
+    .select("id")
+    .eq("nickname", name)
+    .limit(1);
+  // 확인 실패 시 진행을 막지 않음 — 최종 INSERT의 unique 제약이 최후 방어선
+  if (error) return false;
+  return (data?.length ?? 0) > 0;
 }
 
 /** 특정 레코드의 순위(1-based). 없으면 -1 */

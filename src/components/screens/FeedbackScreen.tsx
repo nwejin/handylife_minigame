@@ -1,6 +1,5 @@
-import Image from "next/image";
 import Button from "@/components/ui/Button";
-import ScreenShell from "@/components/ui/ScreenShell";
+import HeroShell from "@/components/ui/HeroShell";
 import HygieneGauge from "@/components/ui/HygieneGauge";
 import { IMG } from "@/lib/constants";
 import type { Question } from "@/lib/types";
@@ -16,7 +15,7 @@ interface Props {
 
 const CIRCLED = ["①", "②", "③", "④"];
 
-/** [5] 정답 / 오답 피드백 */
+/** [5] 정답 / 오답 피드백 — 판정 핸디를 배경으로 크게 */
 export default function FeedbackScreen({
   question,
   chosen,
@@ -25,60 +24,47 @@ export default function FeedbackScreen({
   isLast,
   onNext,
 }: Props) {
+  const headingColor = isCorrect ? "#4fc08d" : "#e07a63";
+
   return (
-    <ScreenShell
+    <HeroShell
+      image={isCorrect ? IMG.correct : IMG.dirty}
+      imageAlt={isCorrect ? "정답 - 깨끗한 손" : "오답 - 더러운 손"}
+      topBar={
+        <div className="glass rounded-2xl px-4 py-3">
+          <HygieneGauge filled={gaugeFilled} />
+        </div>
+      }
       footer={
         <Button onClick={onNext} variant={isCorrect ? "primary" : "ghost"}>
           {isLast ? "결과 보기" : "다음 문제"}
         </Button>
       }
     >
-      <div className="flex flex-1 flex-col animate-fade-up">
-        {/* 핸디 이미지 + 판정 */}
-        <div className="flex flex-col items-center text-center">
-          <div className="relative aspect-[9/12] w-40 overflow-hidden rounded-3xl border border-border shadow-xl animate-pop">
-            <Image
-              src={isCorrect ? IMG.correct : IMG.dirty}
-              alt={isCorrect ? "정답 - 깨끗한 손" : "오답 - 더러운 손"}
-              fill
-              sizes="160px"
-              className="object-cover"
-            />
-          </div>
-          <h2
-            className={`mt-4 text-2xl font-black ${isCorrect ? "text-sage-soft" : "text-dirty"}`}
-          >
-            {isCorrect ? "정답입니다! 🎉" : "아쉬워요 😢"}
-          </h2>
-        </div>
+      <h2 className="text-2xl font-black" style={{ color: headingColor }}>
+        {isCorrect ? "정답입니다! 🎉" : "아쉬워요 😢"}
+      </h2>
 
-        {/* 게이지 */}
-        <div className="mt-5">
-          <HygieneGauge filled={gaugeFilled} />
-        </div>
-
-        {/* 정답 표시 (오답 시 강조) */}
-        <div className="mt-5 rounded-2xl border border-border bg-surface p-4">
-          {!isCorrect && (
-            <p className="mb-2 text-sm">
-              <span className="text-muted">내 선택: </span>
-              <span className="text-dirty">
-                {CIRCLED[chosen]} {question.options[chosen]}
-              </span>
-            </p>
-          )}
-          <p className="text-sm">
-            <span className="text-muted">정답: </span>
-            <span className="font-bold text-sage-soft">
-              {CIRCLED[question.answerIndex]}{" "}
-              {question.options[question.answerIndex]}
+      <div className="mt-4 space-y-2.5 border-t border-white/10 pt-4">
+        {!isCorrect && (
+          <div className="text-[15px] leading-6">
+            <span className="text-muted">내 선택 · </span>
+            <span className="font-bold text-dirty">
+              {CIRCLED[chosen]} {question.options[chosen]}
             </span>
-          </p>
-          <p className="mt-3 border-t border-border pt-3 text-[13px] leading-6 text-muted">
-            💡 {question.explanation}
-          </p>
+          </div>
+        )}
+        <div className="text-[15px] leading-6">
+          <span className="text-muted">정답 · </span>
+          <span className="font-bold text-sage-soft">
+            {CIRCLED[question.answerIndex]}{" "}
+            {question.options[question.answerIndex]}
+          </span>
+        </div>
+        <div className="rounded-xl bg-white/5 p-3.5 text-[15px] leading-7 text-foreground/90">
+          💡 {question.explanation}
         </div>
       </div>
-    </ScreenShell>
+    </HeroShell>
   );
 }

@@ -33,7 +33,9 @@ type Action =
   | { type: "submit" }
   | { type: "next" }
   | { type: "goDetail" }
-  | { type: "goRanking" };
+  | { type: "goRanking" }
+  | { type: "goHome" }
+  | { type: "back" };
 
 const initialState: State = {
   phase: "start",
@@ -75,6 +77,23 @@ function reducer(state: State, action: Action): State {
       return { ...state, phase: "detail" };
     case "goRanking":
       return { ...state, phase: "ranking" };
+    case "goHome":
+      return initialState;
+    case "back": {
+      switch (state.phase) {
+        case "nickname":
+          return { ...state, phase: "start" };
+        case "story":
+          return { ...state, phase: "nickname" };
+        // quiz·feedback은 답 노출 방지를 위해 뒤로가기 미제공
+        case "detail":
+          return { ...state, phase: "result" };
+        case "ranking":
+          return { ...state, phase: "detail" };
+        default:
+          return state;
+      }
+    }
     default:
       return state;
   }
@@ -110,14 +129,19 @@ export default function Game() {
       playedAt: new Date().toISOString(),
     };
     setAttempt(built);
-    const next = addAttempt(built);
-    setRanking(next);
-    // 방금 추가한 내 레코드 식별 (동일 시각·닉네임)
-    const mine = next.find(
-      (r) => r.createdAt === built.playedAt && r.nickname === built.nickname,
-    );
-    setMyId(mine?.id ?? null);
+    // Supabase에 저장 후 갱신된 랭킹·내 레코드 id 반영 (비동기)
+    void (async () => {
+      const { ranking: next, myId: mine } = await addAttempt(built);
+      setRanking(next);
+      setMyId(mine);
+    })();
   }, [state.phase, state.nickname, state.answers, correctFlags, correctCount]);
+
+  // 랭킹 화면 진입 시마다 최신 랭킹 새로고침(다른 참가자 반영)
+  useEffect(() => {
+    if (state.phase !== "ranking") return;
+    void loadRanking().then(setRanking);
+  }, [state.phase]);
 
   switch (state.phase) {
     case "start":
@@ -129,11 +153,17 @@ export default function Game() {
           value={state.nickname}
           onChange={(v) => dispatch({ type: "setNickname", value: v })}
           onNext={() => dispatch({ type: "goStory" })}
+          onBack={() => dispatch({ type: "back" })}
         />
       );
 
     case "story":
-      return <StoryScreen onStart={() => dispatch({ type: "startQuiz" })} />;
+      return (
+        <StoryScreen
+          onStart={() => dispatch({ type: "startQuiz" })}
+          onBack={() => dispatch({ type: "back" })}
+        />
+      );
 
     case "quiz":
       return (
@@ -176,15 +206,18 @@ export default function Game() {
         <DetailScreen
           attempt={attempt}
           onRanking={() => dispatch({ type: "goRanking" })}
+          onBack={() => dispatch({ type: "back" })}
         />
       ) : null;
 
     case "ranking":
       return (
         <RankingScreen
-          ranking={ranking.length ? ranking : loadRanking()}
+          ranking={ranking}
           myRank={myId ? rankOf(ranking, myId) : -1}
           myId={myId}
+          onBack={() => dispatch({ type: "back" })}
+          onHome={() => dispatch({ type: "goHome" })}
         />
       );
 

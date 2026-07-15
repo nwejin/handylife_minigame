@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist_Mono, Noto_Sans_KR } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+/** 본문·헤딩용 한글 폰트 (Noto Sans KR). CJK라 preload는 끄고 swap으로 로드. */
+const notoSansKr = Noto_Sans_KR({
+  variable: "--font-gothic",
+  weight: ["400", "700", "900"],
+  display: "swap",
+  preload: false,
 });
 
+/** 점수·미션 카운터 등 숫자 HUD용 모노 (게임 콘솔 느낌). */
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
@@ -21,7 +25,7 @@ export const viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
-  themeColor: "#0d1512",
+  themeColor: "#0a1210",
 };
 
 export default function RootLayout({
@@ -32,7 +36,7 @@ export default function RootLayout({
   return (
     <html
       lang="ko"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${notoSansKr.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">{children}</body>
     </html>

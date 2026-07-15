@@ -24,8 +24,10 @@ export default function HygieneGauge({ filled, showLabel = true }: Props) {
         {Array.from({ length: TOTAL_QUESTIONS }).map((_, i) => (
           <div
             key={i}
-            className={`h-2.5 flex-1 rounded-full transition-colors duration-500 ${
-              i < filled ? "bg-sage" : "bg-border"
+            className={`h-2.5 flex-1 rounded-full transition-all duration-500 ${
+              i < filled
+                ? "bg-sage shadow-[0_0_10px_rgba(79,192,141,0.7)]"
+                : "bg-border"
             }`}
           />
         ))}
