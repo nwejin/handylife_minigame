@@ -1,7 +1,7 @@
-import Button from "@/components/ui/Button";
-import HeroShell from "@/components/ui/HeroShell";
-import HygieneGauge from "@/components/ui/HygieneGauge";
-import { IMG } from "@/lib/constants";
+import Button from '@/components/ui/Button';
+import HeroShell from '@/components/ui/HeroShell';
+import HygieneGauge from '@/components/ui/HygieneGauge';
+import { IMG } from '@/lib/constants';
 
 interface Props {
   onStart: () => void;
@@ -23,14 +23,12 @@ export default function StoryScreen({ onStart, onBack }: Props) {
             </Button>
           )}
         </>
-      }
-    >
+      }>
       <h2 className="text-xl font-black text-foreground">핸디의 하루</h2>
       <p className="mt-2 text-[15px] leading-7 text-muted">
-        핸디는 B관 15병동 간호사예요. 오늘도 여러 환자를 돌보고 있어요. 올바른
-        손위생으로 핸디의{" "}
-        <span className="font-bold text-sage-soft">위생 게이지</span>를 회복시켜
-        주세요!
+        핸디는 B관 15병동 간호사예요. <br /> 오늘도 여러 환자를 돌보고 있어요.
+        <br />
+        올바른 손위생으로 핸디의 <span className="font-bold text-sage-soft">위생 게이지</span>를 회복시켜 주세요!
       </p>
 
       <div className="mt-4 rounded-2xl border border-border bg-surface/50 p-4">

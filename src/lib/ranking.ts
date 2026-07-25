@@ -1,9 +1,9 @@
 import { supabase, isSupabaseReady } from "@/lib/supabase";
-import type { Attempt, RankRecord } from "@/lib/types";
+import type { Attempt, AdminRecord, RankRecord } from "@/lib/types";
 
 /**
  * 랭킹 저장소 — Supabase(공용) 기반.
- * 테이블: public.rankings (id, nickname, score, stars, grade, created_at)
+ * 테이블: public.rankings (id, nickname, employee_id, score, stars, grade, created_at)
  * 정렬 규칙: score DESC, created_at ASC (동점 시 먼저 푼 사람 우선).
  */
 
@@ -11,6 +11,7 @@ import type { Attempt, RankRecord } from "@/lib/types";
 interface RankingRow {
   id: string;
   nickname: string;
+  employee_id?: string | null;
   score: number;
   stars: number;
   grade: RankRecord["grade"];
@@ -50,6 +51,7 @@ export async function addAttempt(
     .from("rankings")
     .insert({
       nickname: attempt.nickname,
+      employee_id: attempt.employeeId,
       score: attempt.score,
       stars: attempt.stars,
       grade: attempt.grade,
@@ -73,6 +75,36 @@ export async function isNicknameTaken(nickname: string): Promise<boolean> {
     .eq("nickname", name)
     .limit(1);
   // 확인 실패 시 진행을 막지 않음 — 최종 INSERT의 unique 제약이 최후 방어선
+  if (error) return false;
+  return (data?.length ?? 0) > 0;
+}
+
+/** 어드민 전용 — 사번 포함 전체 목록 로드 (점수 내림차순) */
+export async function loadAdminRecords(): Promise<AdminRecord[]> {
+  if (!isSupabaseReady) return [];
+  const { data, error } = await supabase
+    .from("rankings")
+    .select("id, nickname, employee_id, score, stars, grade, created_at")
+    .order("score", { ascending: false })
+    .order("created_at", { ascending: true });
+  if (error || !data) return [];
+  return (data as RankingRow[]).map((r) => ({
+    ...toRecord(r),
+    employeeId: r.employee_id ?? "",
+  }));
+}
+
+/** 사번이 이미 참여했는지 확인 (1인 1회 강제용) */
+export async function isEmployeeIdTaken(employeeId: string): Promise<boolean> {
+  if (!isSupabaseReady) return false;
+  const emp = employeeId.trim();
+  if (!emp) return false;
+  const { data, error } = await supabase
+    .from("rankings")
+    .select("id")
+    .eq("employee_id", emp)
+    .limit(1);
+  // 확인 실패 시 진행을 막지 않음 (best-effort)
   if (error) return false;
   return (data?.length ?? 0) > 0;
 }

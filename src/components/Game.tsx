@@ -19,14 +19,17 @@ import RankingScreen from "@/components/screens/RankingScreen";
 interface State {
   phase: Phase;
   nickname: string;
+  employeeId: string; // 사번 (어드민 전용, 랭킹 미노출)
   current: number; // 0-based 문항 인덱스
   answers: number[]; // 문항별 선택 인덱스 (제출된 것만 채워짐)
   selected: number | null; // 현재 문항의 선택(제출 전)
+  rankingOrigin: "start" | "detail"; // 랭킹 화면 진입 경로 (뒤로가기 분기용)
 }
 
 type Action =
   | { type: "goNickname" }
   | { type: "setNickname"; value: string }
+  | { type: "setEmployeeId"; value: string }
   | { type: "goStory" }
   | { type: "startQuiz" }
   | { type: "select"; index: number }
@@ -34,15 +37,18 @@ type Action =
   | { type: "next" }
   | { type: "goDetail" }
   | { type: "goRanking" }
+  | { type: "goRankingFromStart" }
   | { type: "goHome" }
   | { type: "back" };
 
 const initialState: State = {
   phase: "start",
   nickname: "",
+  employeeId: "",
   current: 0,
   answers: [],
   selected: null,
+  rankingOrigin: "detail",
 };
 
 function reducer(state: State, action: Action): State {
@@ -51,6 +57,8 @@ function reducer(state: State, action: Action): State {
       return { ...state, phase: "nickname" };
     case "setNickname":
       return { ...state, nickname: action.value };
+    case "setEmployeeId":
+      return { ...state, employeeId: action.value };
     case "goStory":
       return { ...state, phase: "story" };
     case "startQuiz":
@@ -76,7 +84,9 @@ function reducer(state: State, action: Action): State {
     case "goDetail":
       return { ...state, phase: "detail" };
     case "goRanking":
-      return { ...state, phase: "ranking" };
+      return { ...state, phase: "ranking", rankingOrigin: "detail" };
+    case "goRankingFromStart":
+      return { ...state, phase: "ranking", rankingOrigin: "start" };
     case "goHome":
       return initialState;
     case "back": {
@@ -89,7 +99,10 @@ function reducer(state: State, action: Action): State {
         case "detail":
           return { ...state, phase: "result" };
         case "ranking":
-          return { ...state, phase: "detail" };
+          return {
+            ...state,
+            phase: state.rankingOrigin === "start" ? "start" : "detail",
+          };
         default:
           return state;
       }
@@ -121,6 +134,7 @@ export default function Game() {
 
     const built: Attempt = {
       nickname: state.nickname.trim(),
+      employeeId: state.employeeId.trim(),
       answers: state.answers,
       correct: correctFlags,
       score: calcScore(correctCount),
@@ -135,7 +149,14 @@ export default function Game() {
       setRanking(next);
       setMyId(mine);
     })();
-  }, [state.phase, state.nickname, state.answers, correctFlags, correctCount]);
+  }, [
+    state.phase,
+    state.nickname,
+    state.employeeId,
+    state.answers,
+    correctFlags,
+    correctCount,
+  ]);
 
   // 랭킹 화면 진입 시마다 최신 랭킹 새로고침(다른 참가자 반영)
   useEffect(() => {
@@ -145,13 +166,22 @@ export default function Game() {
 
   switch (state.phase) {
     case "start":
-      return <StartScreen onStart={() => dispatch({ type: "goNickname" })} />;
+      return (
+        <StartScreen
+          onStart={() => dispatch({ type: "goNickname" })}
+          onRanking={() => dispatch({ type: "goRankingFromStart" })}
+        />
+      );
 
     case "nickname":
       return (
         <NicknameScreen
           value={state.nickname}
+          employeeId={state.employeeId}
           onChange={(v) => dispatch({ type: "setNickname", value: v })}
+          onEmployeeIdChange={(v) =>
+            dispatch({ type: "setEmployeeId", value: v })
+          }
           onNext={() => dispatch({ type: "goStory" })}
           onBack={() => dispatch({ type: "back" })}
         />

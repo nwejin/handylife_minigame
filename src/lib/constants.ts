@@ -3,6 +3,11 @@ import type { Grade } from "@/lib/types";
 export const TOTAL_QUESTIONS = 10;
 export const NICKNAME_MIN = 2;
 export const NICKNAME_MAX = 10;
+export const EMPLOYEE_ID_MIN = 1;
+export const EMPLOYEE_ID_MAX = 20;
+
+/** 어드민(사번 열람) 페이지 비밀번호 — 내부 이벤트용 단순 게이트 */
+export const ADMIN_PASSWORD = "tjsghkwhgdk";
 
 /** 핸디 이미지 경로 (public/image, 기획서 §13) */
 export const IMG = {

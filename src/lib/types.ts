@@ -16,6 +16,7 @@ export type Grade = "GOLD" | "GOOD" | "DIRTY";
 /** 참가자 1회 플레이 결과 */
 export interface Attempt {
   nickname: string;
+  employeeId: string; // 사번 (어드민에서만 열람)
   answers: number[]; // 문항별 선택 인덱스
   correct: boolean[]; // 문항별 정오
   score: number; // 0~100
@@ -24,7 +25,7 @@ export interface Attempt {
   playedAt: string; // ISO
 }
 
-/** 랭킹 표시용 레코드 */
+/** 랭킹 표시용 레코드 (사번 미포함 — 공개 노출 금지) */
 export interface RankRecord {
   id: string;
   nickname: string;
@@ -32,6 +33,11 @@ export interface RankRecord {
   stars: number;
   grade: Grade;
   createdAt: string; // ISO
+}
+
+/** 어드민 전용 레코드 (사번 포함) */
+export interface AdminRecord extends RankRecord {
+  employeeId: string;
 }
 
 /** 화면 단계 (기획서 §3 흐름) */
