@@ -46,7 +46,7 @@ export default function QuizScreen({
         </div>
 
         {/* 문제 */}
-        <h2 className="px-1 text-lg font-bold leading-8 text-foreground">
+        <h2 className="whitespace-pre-line px-1 text-lg font-bold leading-8 text-foreground">
           {question.question}
         </h2>
 

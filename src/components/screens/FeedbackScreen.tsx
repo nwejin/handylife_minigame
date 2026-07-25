@@ -61,7 +61,7 @@ export default function FeedbackScreen({
             {question.options[question.answerIndex]}
           </span>
         </div>
-        <div className="rounded-xl bg-white/5 p-3.5 text-[15px] leading-7 text-foreground/90">
+        <div className="whitespace-pre-line rounded-xl bg-white/5 p-3.5 text-[15px] leading-7 text-foreground/90">
           💡 {question.explanation}
         </div>
       </div>

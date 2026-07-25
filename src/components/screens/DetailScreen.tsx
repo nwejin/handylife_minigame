@@ -81,7 +81,7 @@ export default function DetailScreen({ attempt, onRanking, onBack }: Props) {
                       {CIRCLED[q.answerIndex]} {q.options[q.answerIndex]}
                     </span>
                   </p>
-                  <p className="mt-2 text-[13px] leading-6 text-muted">
+                  <p className="mt-2 whitespace-pre-line text-[13px] leading-6 text-muted">
                     💡 {q.explanation}
                   </p>
                 </div>
