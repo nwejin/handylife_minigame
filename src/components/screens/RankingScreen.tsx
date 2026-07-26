@@ -1,5 +1,5 @@
+import { ArrowLeft } from "lucide-react";
 import Button from "@/components/ui/Button";
-import ScreenShell from "@/components/ui/ScreenShell";
 import { GRADE_META } from "@/lib/constants";
 import type { RankRecord } from "@/lib/types";
 
@@ -22,19 +22,11 @@ export default function RankingScreen({
   const top10 = ranking.slice(0, 10);
 
   return (
-    <ScreenShell
-      footer={
-        <>
-          {onHome && <Button onClick={onHome}>홈</Button>}
-          {onBack && (
-            <Button onClick={onBack} variant="ghost">
-              뒤로
-            </Button>
-          )}
-        </>
-      }
-    >
-      <div className="animate-fade-up">
+    <div className="relative mx-auto flex h-dvh w-full max-w-md flex-col bg-background">
+      <div className="hud-vignette pointer-events-none absolute inset-0" />
+
+      {/* 상단 고정 — 제목 */}
+      <div className="relative z-10 shrink-0 px-5 pt-6">
         <p className="text-xs font-bold tracking-[0.3em] text-neon">
           LEADERBOARD
         </p>
@@ -54,8 +46,11 @@ export default function RankingScreen({
             </>
           )}
         </p>
+      </div>
 
-        <div className="mt-5 flex flex-col gap-2">
+      {/* 중앙 스크롤 — 참가자 목록 */}
+      <div className="relative z-10 min-h-0 flex-1 overflow-y-auto px-5">
+        <div className="flex flex-col gap-2 pb-4 pt-4">
           {top10.map((r, i) => {
             const isMe = r.id === myId;
             const meta = GRADE_META[r.grade];
@@ -63,9 +58,7 @@ export default function RankingScreen({
               <div
                 key={r.id}
                 className={`flex items-center gap-3 rounded-2xl border px-4 py-3 ${
-                  isMe
-                    ? "neon-border border-gold/60 bg-gold/10"
-                    : "glass"
+                  isMe ? "neon-border border-gold/60 bg-gold/10" : "glass"
                 }`}
               >
                 <span
@@ -83,7 +76,9 @@ export default function RankingScreen({
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-bold text-foreground">
                     {r.nickname}
-                    {isMe && <span className="ml-1 text-xs text-gold">(나)</span>}
+                    {isMe && (
+                      <span className="ml-1 text-xs text-gold">(나)</span>
+                    )}
                   </p>
                   <p className="text-xs" style={{ color: meta.accent }}>
                     {meta.label}
@@ -102,22 +97,41 @@ export default function RankingScreen({
               아직 참가자가 없어요.
             </p>
           )}
+
+          {/* 내 순위가 10위 밖이면 별도 표시 */}
+          {myRank > 10 && (
+            <div className="neon-border mt-1 flex items-center gap-3 rounded-2xl border border-gold/60 bg-gold/10 px-4 py-3">
+              <span className="w-6 text-center font-mono text-lg font-black text-gold">
+                {myRank}
+              </span>
+              <p className="flex-1 font-bold text-foreground">나의 순위</p>
+            </div>
+          )}
         </div>
+      </div>
 
-        {/* 내 순위가 10위 밖이면 별도 표시 */}
-        {myRank > 10 && (
-          <div className="neon-border mt-3 flex items-center gap-3 rounded-2xl border border-gold/60 bg-gold/10 px-4 py-3">
-            <span className="w-6 text-center font-mono text-lg font-black text-gold">
-              {myRank}
-            </span>
-            <p className="flex-1 font-bold text-foreground">나의 순위</p>
-          </div>
-        )}
-
-        <p className="mt-6 text-center text-xs text-muted">
+      {/* 하단 고정 — 안내 문구 + 뒤로 + 홈 */}
+      <div className="relative z-10 shrink-0 px-5 pb-3 pt-3">
+        <p className="mb-3 text-center text-xs text-muted">
           점수 동점 시 먼저 푼 참가자가 상위 · 재플레이 불가
         </p>
+        <div className="flex gap-2">
+          {onBack && (
+            <button
+              onClick={onBack}
+              aria-label="뒤로"
+              className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/5 text-foreground backdrop-blur-sm transition hover:bg-white/10 active:scale-95"
+            >
+              <ArrowLeft size={20} strokeWidth={2.4} />
+            </button>
+          )}
+          {onHome && (
+            <Button onClick={onHome} className="flex-1">
+              홈
+            </Button>
+          )}
+        </div>
       </div>
-    </ScreenShell>
+    </div>
   );
 }

@@ -7,6 +7,14 @@ interface Props {
   imageAlt: string;
   /** 글로우/보더 강조색 (없으면 네온 시안) */
   accent?: string;
+  /** 하단 글래스 패널의 테두리 제거 */
+  noBorder?: boolean;
+  /** 하단 여백을 좁힘 (버튼을 화면 아래에 더 붙임) */
+  tightBottom?: boolean;
+  /** 상단 HUD 여백을 좁힘 */
+  tightTop?: boolean;
+  /** 하단 글래스 패널에 덧붙일 클래스 (위치 조정 등) */
+  panelClassName?: string;
   /** 상단 HUD 영역(게이지 등, 배경 위 고정) */
   topBar?: ReactNode;
   /** 하단 글래스 패널 내용 */
@@ -23,6 +31,10 @@ export default function HeroShell({
   image,
   imageAlt,
   accent,
+  noBorder,
+  tightBottom,
+  tightTop,
+  panelClassName = "",
   topBar,
   children,
   footer,
@@ -46,21 +58,28 @@ export default function HeroShell({
 
         {/* 상단 HUD */}
         {topBar && (
-          <div className="relative z-10 px-5 pt-6">{topBar}</div>
+          <div className={`relative z-10 px-5 ${tightTop ? "pt-3" : "pt-6"}`}>
+            {topBar}
+          </div>
         )}
 
         {/* 컨텐츠 — 하단 앵커 */}
-        <div className="relative z-10 mt-auto flex flex-col px-5 pb-10 pt-24">
+        <div
+          className={`relative z-10 mt-auto flex flex-col px-5 pt-24 ${
+            tightBottom ? "pb-3" : "pb-10"
+          }`}
+        >
           <div
-            className="glass animate-panel rounded-3xl p-5"
-            style={
-              accent
+            className={`glass animate-panel rounded-3xl p-3 ${panelClassName}`}
+            style={{
+              ...(accent
                 ? {
                     borderColor: `${accent}55`,
                     boxShadow: `0 0 24px ${accent}30, 0 10px 40px rgba(0,0,0,0.45)`,
                   }
-                : undefined
-            }
+                : {}),
+              ...(noBorder ? { borderColor: "transparent" } : {}),
+            }}
           >
             {children}
           </div>

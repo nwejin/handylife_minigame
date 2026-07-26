@@ -109,6 +109,17 @@ export async function isEmployeeIdTaken(employeeId: string): Promise<boolean> {
   return (data?.length ?? 0) > 0;
 }
 
+/** 어드민 전용 — 모든 기록 삭제(초기화). 성공 여부 반환 */
+export async function resetAllRecords(): Promise<boolean> {
+  if (!isSupabaseReady) return false;
+  // Supabase는 필터 없는 delete를 막으므로 전체 매칭 조건을 명시
+  const { error } = await supabase
+    .from("rankings")
+    .delete()
+    .not("id", "is", null);
+  return !error;
+}
+
 /** 특정 레코드의 순위(1-based). 없으면 -1 */
 export function rankOf(list: RankRecord[], id: string): number {
   const idx = list.findIndex((r) => r.id === id);

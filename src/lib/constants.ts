@@ -3,8 +3,7 @@ import type { Grade } from "@/lib/types";
 export const TOTAL_QUESTIONS = 10;
 export const NICKNAME_MIN = 2;
 export const NICKNAME_MAX = 10;
-export const EMPLOYEE_ID_MIN = 1;
-export const EMPLOYEE_ID_MAX = 20;
+export const EMPLOYEE_ID_LENGTH = 6; // 사번은 숫자 6자리 고정
 
 /** 어드민(사번 열람) 페이지 비밀번호 — 내부 이벤트용 단순 게이트 */
 export const ADMIN_PASSWORD = "tjsghkwhgdk";

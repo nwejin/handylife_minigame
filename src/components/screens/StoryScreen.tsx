@@ -1,7 +1,22 @@
-import Button from '@/components/ui/Button';
-import HeroShell from '@/components/ui/HeroShell';
-import HygieneGauge from '@/components/ui/HygieneGauge';
-import { IMG } from '@/lib/constants';
+"use client";
+
+import { useState } from "react";
+import { ArrowLeft } from "lucide-react";
+import Button from "@/components/ui/Button";
+import HeroShell from "@/components/ui/HeroShell";
+import HygieneGauge from "@/components/ui/HygieneGauge";
+import Typewriter, { type TypeSegment } from "@/components/ui/Typewriter";
+import { IMG } from "@/lib/constants";
+
+const STORY_SEGMENTS: TypeSegment[] = [
+  { text: '오늘 하루, 당신은 ', className: 'font-bold text-foreground' },
+  { text: 'B관 15병동 간호사 핸디', className: 'font-black text-sage-soft' },
+  { text: '입니다.\n\n', className: 'font-bold text-foreground' },
+  {
+    text: '분주하게 환자를 보며 찾아오는 여러 상황 속에서\n올바른 손위생을 수행하며 위생 게이지를 모두 채워보세요.',
+    className: 'text-muted',
+  },
+];
 
 interface Props {
   onStart: () => void;
@@ -10,31 +25,58 @@ interface Props {
 
 /** [3] 스토리 소개 (핸디 & 미션 안내) — 중립 핸디 배경 */
 export default function StoryScreen({ onStart, onBack }: Props) {
+  const [typingDone, setTypingDone] = useState(false);
+  const [skip, setSkip] = useState(false);
+
   return (
-    <HeroShell
+    <div onClick={() => !typingDone && setSkip(true)}>
+      <HeroShell
       image={IMG.neutral}
       imageAlt="간호사 핸디"
+      tightBottom
+      tightTop
+      topBar={
+        /* 위생 게이지 — 페이지 맨 위, 타이핑 완료 후 페이드로 등장 */
+        <div
+          className={`glass rounded-2xl p-4 transition-all duration-700 ease-out ${
+            typingDone
+              ? "translate-y-0 opacity-100"
+              : "pointer-events-none translate-y-2 opacity-0"
+          }`}
+        >
+          <HygieneGauge filled={0} />
+          <p className="mt-2 text-center text-xs text-muted">
+            현재 위생 게이지 0 / 10
+          </p>
+        </div>
+      }
       footer={
         <>
-          <Button onClick={onStart}>미션 시작</Button>
-          {onBack && (
-            <Button onClick={onBack} variant="ghost">
-              뒤로
+          <div className="flex gap-2">
+            {onBack && (
+              <button
+                onClick={onBack}
+                aria-label="뒤로"
+                className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/10 text-foreground backdrop-blur-sm transition hover:bg-white/20 active:scale-95"
+              >
+                <ArrowLeft size={20} strokeWidth={2.4} />
+              </button>
+            )}
+            <Button onClick={onStart} className="flex-1">
+              미션 시작
             </Button>
-          )}
+          </div>
         </>
       }>
-      <h2 className="text-xl font-black text-foreground">핸디의 하루</h2>
-      <p className="mt-2 text-[15px] leading-7 text-muted">
-        핸디는 B관 15병동 간호사예요. <br /> 오늘도 여러 환자를 돌보고 있어요.
-        <br />
-        올바른 손위생으로 핸디의 <span className="font-bold text-sage-soft">위생 게이지</span>를 회복시켜 주세요!
-      </p>
-
-      <div className="mt-4 rounded-2xl border border-border bg-surface/50 p-4">
-        <HygieneGauge filled={0} />
-        <p className="mt-2 text-xs text-muted">현재 위생 게이지 0 / 10</p>
-      </div>
-    </HeroShell>
+      {/* 오늘 하루 문구 박스 — 타이핑 효과 */}
+        <Typewriter
+          segments={STORY_SEGMENTS}
+          speed={45}
+          skip={skip}
+          onDone={() => setTypingDone(true)}
+          className="text-[15px] leading-7"
+        />
+      </HeroShell>
+    </div>
   );
 }

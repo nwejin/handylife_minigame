@@ -168,11 +168,30 @@ body {
   animation: glowPulse 2.2s ease-in-out infinite;
 }
 
+/* 결과 등급 제목 — 작게 등장해 살짝 오버슈트하며 커짐 */
+@keyframes resultPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  65% {
+    transform: scale(1.12);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.animate-result-pop {
+  animation: resultPop 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-up,
   .animate-pop,
   .animate-panel,
   .animate-star,
+  .animate-result-pop,
   .animate-glow {
     animation: none;
   }

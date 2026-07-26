@@ -30,40 +30,51 @@ export default function FeedbackScreen({
     <HeroShell
       image={isCorrect ? IMG.correct : IMG.dirty}
       imageAlt={isCorrect ? "정답 - 깨끗한 손" : "오답 - 더러운 손"}
+      noBorder
+      tightTop
+      tightBottom
       topBar={
         <div className="glass rounded-2xl px-4 py-3">
           <HygieneGauge filled={gaugeFilled} />
         </div>
       }
       footer={
-        <Button onClick={onNext} variant={isCorrect ? "primary" : "ghost"}>
+        <Button onClick={onNext}>
           {isLast ? "결과 보기" : "다음 문제"}
         </Button>
       }
     >
-      <h2 className="text-2xl font-black" style={{ color: headingColor }}>
+      <h2
+        className="text-center text-2xl font-black"
+        style={{ color: headingColor }}
+      >
         {isCorrect ? "정답입니다! 🎉" : "아쉬워요 😢"}
       </h2>
 
-      <div className="mt-4 space-y-2.5 border-t border-white/10 pt-4">
+      {/* 내 선택 / 정답 — 라벨 위, 값 아래 (가운데) */}
+      <div className="mt-4 space-y-3 border-t border-white/10 pt-4 text-center">
         {!isCorrect && (
-          <div className="text-[15px] leading-6">
-            <span className="text-muted">내 선택 · </span>
-            <span className="font-bold text-dirty">
+          <div>
+            <p className="text-xs font-bold text-muted">내 선택</p>
+            <p className="mt-1 text-[15px] font-bold text-dirty">
               {CIRCLED[chosen]} {question.options[chosen]}
-            </span>
+            </p>
           </div>
         )}
-        <div className="text-[15px] leading-6">
-          <span className="text-muted">정답 · </span>
-          <span className="font-bold text-sage-soft">
+        <div>
+          <p className="text-xs font-bold text-muted">정답</p>
+          <p className="mt-1 text-[15px] font-bold text-sage-soft">
             {CIRCLED[question.answerIndex]}{" "}
             {question.options[question.answerIndex]}
-          </span>
+          </p>
         </div>
-        <div className="whitespace-pre-line rounded-xl bg-white/5 p-3.5 text-[15px] leading-7 text-foreground/90">
+      </div>
+
+      {/* 설명 — 박스 없이 */}
+      <div className="mt-4 border-t border-white/10 pt-4">
+        <p className="whitespace-pre-line text-[15px] leading-7 text-foreground/90">
           💡 {question.explanation}
-        </div>
+        </p>
       </div>
     </HeroShell>
   );

@@ -10,7 +10,7 @@ interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANTS: Record<Variant, string> = {
   primary:
-    "bg-sage text-[#06120d] hover:bg-sage-soft active:scale-[0.98] shadow-[0_6px_24px_rgba(59,166,118,0.4)] hover:shadow-[0_8px_32px_rgba(79,192,141,0.55)]",
+    "bg-sage text-[#06120d] hover:brightness-105 active:translate-y-[2px] shadow-[0_-4px_2px_#00000040_inset,0_4px_2px_#ffffff40_inset,0_2px_2px_#00000040] active:shadow-[0_-2px_1px_#00000040_inset,0_2px_1px_#ffffff40_inset,0_1px_1px_#00000040]",
   gold: "bg-gold text-[#1a1400] hover:brightness-105 active:scale-[0.98] shadow-[0_6px_24px_rgba(245,179,1,0.4)]",
   ghost:
     "bg-white/5 text-foreground border border-white/15 backdrop-blur-sm hover:bg-white/10 active:scale-[0.98]",
