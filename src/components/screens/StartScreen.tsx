@@ -21,7 +21,7 @@ export default function StartScreen({ onStart, onRanking }: Props) {
           <div className="text-center">
             <p className="text-xs font-bold tracking-[0.3em] text-neon">B관 15병동 손위생팀</p>
             <h1 className="mt-1.5 text-4xl font-black tracking-tight text-foreground neon-text">HANDY LIFE</h1>
-            <p className="mt-1 text-base font-bold text-muted">손위생 미션 챌린지</p>
+            <p className="mt-1 text-base font-bold text-muted">손위생 퀴즈</p>
           </div>
 
           {/* 랭킹 보기 — 타이틀 아래 우측 원형 버튼 */}

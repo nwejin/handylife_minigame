@@ -1,12 +1,12 @@
-"use client";
+'use client';
 
-import { useEffect, useState } from "react";
-import { Check, Share2 } from "lucide-react";
-import Button from "@/components/ui/Button";
-import HeroShell from "@/components/ui/HeroShell";
-import StarRating from "@/components/ui/StarRating";
-import { GRADE_META } from "@/lib/constants";
-import type { Attempt } from "@/lib/types";
+import { useEffect, useState } from 'react';
+import { Check, Share2 } from 'lucide-react';
+import Button from '@/components/ui/Button';
+import HeroShell from '@/components/ui/HeroShell';
+import StarRating from '@/components/ui/StarRating';
+import { GRADE_META } from '@/lib/constants';
+import type { Attempt } from '@/lib/types';
 
 interface Props {
   attempt: Attempt;
@@ -22,9 +22,7 @@ export default function ResultScreen({ attempt, onDetail }: Props) {
   const [displayScore, setDisplayScore] = useState(0);
   useEffect(() => {
     const target = attempt.score;
-    const reduce = window.matchMedia?.(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (reduce || target === 0) {
       const id = setTimeout(() => setDisplayScore(target), 0);
       return () => clearTimeout(id);
@@ -44,10 +42,10 @@ export default function ResultScreen({ attempt, onDetail }: Props) {
   }, [attempt.score]);
 
   async function handleShare() {
-    const text = `저는 손위생 미션에서 ${meta.label}(${attempt.score}점)을 받았어요! 당신도 도전해보세요 👐`;
+    const text = `저는 손위생 퀴즈에서 ${meta.label}(${attempt.score}점)을 받았어요! 당신도 도전해보세요 👐`;
     try {
       if (navigator.share) {
-        await navigator.share({ title: "HANDY LIFE 손위생 미션", text });
+        await navigator.share({ title: 'HANDY LIFE 손위생 퀴즈', text });
         return;
       }
       await navigator.clipboard.writeText(text);
@@ -67,16 +65,13 @@ export default function ResultScreen({ attempt, onDetail }: Props) {
       panelClassName="mb-10"
       topBar={
         <div className="text-center">
-          <p className="text-sm font-bold tracking-[0.3em] text-neon">
-            MISSION COMPLETE
-          </p>
+          <p className="text-sm font-bold tracking-[0.3em] text-neon">MISSION COMPLETE</p>
           <p
             className="animate-result-pop mt-3 text-5xl font-black"
             style={{
               color: meta.accent,
               textShadow: `0 0 12px ${meta.accent}8c, 0 0 30px ${meta.accent}40`,
-            }}
-          >
+            }}>
             {meta.label}
           </p>
         </div>
@@ -89,8 +84,7 @@ export default function ResultScreen({ attempt, onDetail }: Props) {
           <button
             onClick={handleShare}
             aria-label="결과 공유"
-            className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/5 text-foreground backdrop-blur-sm transition hover:bg-white/10 active:scale-95"
-          >
+            className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/5 text-foreground backdrop-blur-sm transition hover:bg-white/10 active:scale-95">
             {shared ? (
               <Check size={22} strokeWidth={2.4} className="text-sage-soft" />
             ) : (
@@ -98,8 +92,7 @@ export default function ResultScreen({ attempt, onDetail }: Props) {
             )}
           </button>
         </div>
-      }
-    >
+      }>
       <div className="text-center">
         <div className="mb-3">
           <StarRating filled={attempt.stars} size={42} />
@@ -109,9 +102,7 @@ export default function ResultScreen({ attempt, onDetail }: Props) {
           <span className="text-2xl font-bold text-muted"> / 100</span>
         </p>
 
-        <p className="mx-auto mt-3 max-w-xs text-sm leading-6 text-muted">
-          {meta.comment}
-        </p>
+        <p className="mx-auto mt-3 max-w-xs text-sm leading-6 text-muted">{meta.comment}</p>
       </div>
     </HeroShell>
   );
